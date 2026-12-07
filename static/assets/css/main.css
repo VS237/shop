@@ -2779,3 +2779,21 @@ table.order-details tbody td {
   vertical-align: middle;
   width: 100%;
 }
+
+/* Prevent mobile browsers from zooming in on input/select focus */
+@media screen and (max-width: 768px) {
+    .mobile-no-zoom {
+        font-size: 16px !important;
+        min-height: 44px; /* Touch-friendly target height */
+    }
+}
+
+/* Smooth loading transition for AJAX product grid */
+#product-list-container {
+    transition: opacity 0.2s ease-in-out;
+}
+#product-list-container.loading {
+    opacity: 0.45;
+    pointer-events: none;
+}
+

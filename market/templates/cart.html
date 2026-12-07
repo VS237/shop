@@ -2,6 +2,297 @@
 {% load static %}
 
 {% block content %}
+<style>
+    :root {
+        --accent: #F28123;
+        --accent-hover: #d96b12;
+        --dark: #051922;
+        --muted: #6c757d;
+        --light-bg: #f8f9fa;
+        --border-soft: #e9ecef;
+    }
+
+    .cart-section-modern {
+        padding: 80px 0;
+        background: #fff;
+    }
+
+    /* Desktop Table Styling */
+    .cart-table-card {
+        background: #fff;
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(5, 25, 34, 0.04);
+    }
+
+    .cart-table-modern {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .cart-table-modern thead th {
+        background: var(--light-bg);
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 16px 14px;
+        border-bottom: 1px solid var(--border-soft);
+        white-space: nowrap;
+    }
+
+    .cart-table-modern tbody td {
+        padding: 16px 14px;
+        border-bottom: 1px solid var(--border-soft);
+        vertical-align: middle;
+        color: var(--dark);
+    }
+
+    .cart-table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cart-thumb {
+        width: 68px;
+        height: 68px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border-soft);
+        background: var(--light-bg);
+    }
+
+    .cart-item-title {
+        font-weight: 700;
+        color: var(--dark);
+        font-size: 1rem;
+        display: block;
+    }
+
+    .cart-item-unit {
+        font-size: 0.82rem;
+        color: var(--muted);
+    }
+
+    .remove-item-link {
+        color: #dc3545;
+        font-size: 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .remove-item-link:hover {
+        background: rgba(220, 53, 69, 0.1);
+        color: #a71d2a;
+    }
+
+    /* Quantity Stepper (No-Zoom 16px Input) */
+    .qty-stepper-box {
+        display: inline-flex;
+        align-items: center;
+        background: var(--light-bg);
+        border: 1px solid #ced4da;
+        border-radius: 10px;
+        height: 42px;
+        overflow: hidden;
+    }
+    .qty-stepper-box:focus-within {
+        border-color: var(--accent);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(242, 129, 35, 0.15);
+    }
+
+    .qty-btn {
+        width: 36px;
+        height: 100%;
+        border: none;
+        background: transparent;
+        color: var(--dark);
+        font-weight: 700;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+    .qty-btn:hover {
+        background: rgba(242, 129, 35, 0.12);
+        color: var(--accent);
+    }
+
+    .cart-qty-input {
+        width: 48px;
+        height: 100%;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px !important; /* Prevents iOS/Android auto-zoom */
+        color: var(--dark);
+        -moz-appearance: textfield;
+    }
+    .cart-qty-input::-webkit-outer-spin-button,
+    .cart-qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .cart-qty-input:focus {
+        outline: none;
+    }
+
+    /* Mobile Cart Cards */
+    .mobile-cart-card {
+        background: #fff;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(5, 25, 34, 0.04);
+    }
+
+    .mobile-card-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .mobile-card-meta {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .mobile-card-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    /* Summary & Checkout Card */
+    .summary-card {
+        background: var(--light-bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(5, 25, 34, 0.04);
+    }
+
+    .summary-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--dark);
+        margin-bottom: 18px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 0.96rem;
+    }
+
+    .summary-row.grand-total {
+        border-bottom: none;
+        padding-top: 14px;
+        margin-top: 4px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--dark);
+    }
+
+    .summary-row.grand-total span:last-child {
+        color: var(--accent);
+    }
+
+    .checkout-form-box {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    .checkout-field {
+        margin-bottom: 12px;
+    }
+
+    .checkout-field label {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 5px;
+    }
+
+    .checkout-input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid #ced4da;
+        background: #fff;
+        color: var(--dark);
+        font-size: 16px !important; /* Prevents iOS/Android auto-zoom */
+    }
+    .checkout-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(242, 129, 35, 0.15);
+    }
+
+    .place-order-btn {
+        width: 100%;
+        height: 50px;
+        border: none;
+        border-radius: 12px;
+        background: var(--dark);
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-top: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+        touch-action: manipulation;
+    }
+    .place-order-btn:hover {
+        background: var(--accent);
+        transform: translateY(-1px);
+    }
+
+    .continue-shopping-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        color: var(--dark);
+        font-weight: 600;
+        font-size: 0.92rem;
+        text-decoration: none;
+    }
+    .continue-shopping-link:hover {
+        color: var(--accent);
+    }
+
+    @media (max-width: 767.98px) {
+        .cart-section-modern {
+            padding: 40px 0 64px;
+        }
+        .summary-card {
+            padding: 18px;
+            border-radius: 14px;
+        }
+    }
+</style>
 
 <div class="breadcrumb-section breadcrumb-bg">
     <div class="container">
@@ -15,104 +306,221 @@
         </div>
     </div>
 </div>
-<div class="cart-section mt-150 mb-150">
+
+<div class="cart-section-modern">
     <div class="container">
-        <div class="row">
-            {% if cart_items %}
-            <div class="col-lg-8 col-md-12">
-                <div class="cart-table-wrap">
-                    <table class="cart-table">
-                        <thead class="cart-table-head">
-                            <tr class="table-head-row">
-                                <th class="product-remove"></th>
-                                <th class="product-image">Product Image</th>
-                                <th class="product-name">Name</th>
-                                <th class="product-price">Price</th>
-                                <th class="product-quantity">Quantity</th>
-                                <th class="product-total">Total</th>
+        {% if cart_items %}
+        <div class="row g-4">
+            <!-- Cart Items Column -->
+            <div class="col-lg-8">
+                <!-- Desktop Table View -->
+                <div class="cart-table-card d-none d-md-block">
+                    <table class="cart-table-modern">
+                        <thead>
+                            <tr>
+                                <th style="width: 48px;"></th>
+                                <th style="width: 86px;">Product</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th class="text-end">Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for item in cart_items %}
-                            <tr class="table-body-row">
-                                <td class="product-remove">
-                                    <a href="{% url 'remove_from_cart' item.product.id %}">
+                            <tr>
+                                <td>
+                                    <a href="{% url 'remove_from_cart' item.product.id %}" class="remove-item-link" title="Remove item" aria-label="Remove {{ item.product.name }}">
                                         <i class="far fa-window-close"></i>
                                     </a>
                                 </td>
-                                <td class="product-image">
+                                <td>
                                     {% if item.product.image %}
-                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-thumb">
                                     {% else %}
-                                        <img src="{% static 'assets/img/products/default.jpg' %}" alt="">
+                                        <img src="{% static 'assets/img/products/default.jpg' %}" alt="{{ item.product.name }}" class="cart-thumb">
                                     {% endif %}
                                 </td>
-                                <td class="product-name">{{ item.product.name }}</td>
-                                <td class="product-price">{{ item.product.selling_price }} XAF</td>
-                                <td class="product-quantity">
-                                    <form action="{% url 'update_cart' item.product.id %}" method="POST" style="display:inline;">
+                                <td>
+                                    <span class="cart-item-title">{{ item.product.name }}</span>
+                                    {% if item.product.unit %}
+                                        <span class="cart-item-unit">Per {{ item.product.unit }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.product.selling_price|floatformat:0 }} XAF</td>
+                                <td>
+                                    <form action="{% url 'update_cart' item.product.id %}" method="POST" class="qty-update-form d-inline-block">
                                         {% csrf_token %}
-                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" onchange="this.form.submit()">
+                                        <div class="qty-stepper-box">
+                                            <button type="button" class="qty-btn qty-dec" aria-label="Decrease quantity">&minus;</button>
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ item.quantity }}"
+                                                min="1"
+                                                {% if item.product.quantity %}max="{{ item.product.quantity }}"{% endif %}
+                                                inputmode="numeric"
+                                                pattern="[0-9]*"
+                                                class="cart-qty-input"
+                                            >
+                                            <button type="button" class="qty-btn qty-inc" aria-label="Increase quantity">&#43;</button>
+                                        </div>
                                     </form>
                                 </td>
-                                <td class="product-total">{{ item.total_price }} XAF</td>
+                                <td class="text-end fw-bold">{{ item.total_price|floatformat:0 }} XAF</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Mobile Card View -->
+                <div class="d-md-none">
+                    {% for item in cart_items %}
+                    <div class="mobile-cart-card">
+                        <div class="mobile-card-top">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-thumb">
+                            {% else %}
+                                <img src="{% static 'assets/img/products/default.jpg' %}" alt="{{ item.product.name }}" class="cart-thumb">
+                            {% endif %}
+                            <div class="mobile-card-meta">
+                                <span class="cart-item-title text-truncate">{{ item.product.name }}</span>
+                                <div class="text-muted small">
+                                    {{ item.product.selling_price|floatformat:0 }} XAF{% if item.product.unit %} / {{ item.product.unit }}{% endif %}
+                                </div>
+                            </div>
+                            <a href="{% url 'remove_from_cart' item.product.id %}" class="remove-item-link" title="Remove item" aria-label="Remove {{ item.product.name }}">
+                                <i class="far fa-window-close"></i>
+                            </a>
+                        </div>
+
+                        <div class="mobile-card-bottom">
+                            <form action="{% url 'update_cart' item.product.id %}" method="POST" class="qty-update-form d-inline-block">
+                                {% csrf_token %}
+                                <div class="qty-stepper-box">
+                                    <button type="button" class="qty-btn qty-dec" aria-label="Decrease quantity">&minus;</button>
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        value="{{ item.quantity }}"
+                                        min="1"
+                                        {% if item.product.quantity %}max="{{ item.product.quantity }}"{% endif %}
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                        class="cart-qty-input"
+                                    >
+                                    <button type="button" class="qty-btn qty-inc" aria-label="Increase quantity">&#43;</button>
+                                </div>
+                            </form>
+
+                            <div class="text-end">
+                                <div class="small text-muted">Subtotal</div>
+                                <div class="fw-bold" style="color: var(--accent);">{{ item.total_price|floatformat:0 }} XAF</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <a href="{% url 'shop' %}" class="continue-shopping-link">
+                    <i class="fas fa-arrow-left"></i> Continue Shopping
+                </a>
             </div>
 
+            <!-- Order Summary & Delivery Details Column -->
             <div class="col-lg-4">
-                <div class="total-section">
-                    <table class="total-table">
-                        <thead class="total-table-head">
-                            <tr class="table-total-row">
-                                <th>Total</th>
-                                <th>Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="total-data">
-                                <td><strong>Subtotal: </strong></td>
-                                <td>{{ subtotal }} XAF</td>
-                            </tr>
-                            <tr class="total-data">
-                                <td><strong>Shipping: </strong></td>
-                                <td>{{ shipping_fee }} XAF</td>
-                            </tr>
-                            <tr class="total-data">
-                                <td><strong>Total: </strong></td>
-                                <td>{{ grand_total }} XAF</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="cart-buttons">
+                <div class="summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>{{ subtotal|floatformat:0 }} XAF</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <strong>{{ shipping_fee|floatformat:0 }} XAF</strong>
+                    </div>
+                    <div class="summary-row grand-total">
+                        <span>Total</span>
+                        <span>{{ grand_total|floatformat:0 }} XAF</span>
+                    </div>
+
+                    <div class="checkout-form-box">
                         <form action="{% url 'cart' %}" method="POST">
                             {% csrf_token %}
-                            <p><input type="text" name="city" placeholder="City" required style="width:100%; margin-bottom:10px; padding:10px; border:1px solid #ddd;"></p>
-                            <p><input type="text" name="town" placeholder="Neighborhood" required style="width:100%; margin-bottom:10px; padding:10px; border:1px solid #ddd;"></p>
-                            <p><input type="tel" name="phone" placeholder="Phone Number" required style="width:100%; margin-bottom:10px; padding:10px; border:1px solid #ddd;"></p>
-                            <button type="submit" class="boxed-btn black w-100" style="border:none;">Place Order</button>
+                            <div class="checkout-field">
+                                <label for="id_city">City</label>
+                                <input type="text" id="id_city" name="city" placeholder="e.g. Douala" required class="checkout-input">
+                            </div>
+                            <div class="checkout-field">
+                                <label for="id_town">Neighborhood</label>
+                                <input type="text" id="id_town" name="town" placeholder="e.g. Akwa" required class="checkout-input">
+                            </div>
+                            <div class="checkout-field">
+                                <label for="id_phone">Phone Number</label>
+                                <input type="tel" id="id_phone" name="phone" placeholder="e.g. 6XX XXX XXX" required class="checkout-input">
+                            </div>
+                            <button type="submit" class="place-order-btn">Place Order</button>
                         </form>
                     </div>
                 </div>
-
-                
             </div>
-            {% else %}
+        </div>
+        {% else %}
+        <div class="row">
             <div class="col-lg-12 text-center py-5">
                 <div class="empty-cart">
-                    <i class="fas fa-shopping-basket fa-5x mb-4 text-light"></i>
+                    <i class="fas fa-shopping-basket fa-4x mb-4 text-muted"></i>
                     <h2>Your cart is currently empty</h2>
-                    <p>Look like you haven't added anything to your cart yet.</p>
-                    <a href="{% url 'shop' %}" class="boxed-btn mt-4">Go to Shop</a>
+                    <p class="text-muted">Looks like you haven't added anything to your cart yet.</p>
+                    <a href="{% url 'shop' %}" class="boxed-btn mt-3">Go to Shop</a>
                 </div>
             </div>
-            {% endif %}
         </div>
+        {% endif %}
     </div>
 </div>
 
+<script>
+(function () {
+    document.querySelectorAll(".qty-update-form").forEach(function (form) {
+        const input = form.querySelector(".cart-qty-input");
+        const decBtn = form.querySelector(".qty-dec");
+        const incBtn = form.querySelector(".qty-inc");
+        if (!input) return;
 
+        const minVal = parseInt(input.min, 10) || 1;
+        const maxVal = input.max ? parseInt(input.max, 10) : Infinity;
+
+        function clampAndSubmit(newVal) {
+            let num = parseInt(newVal, 10);
+            if (!Number.isFinite(num) || num < minVal) num = minVal;
+            if (Number.isFinite(maxVal) && num > maxVal) num = maxVal;
+
+            const changed = String(num) !== String(input.value);
+            input.value = num;
+            if (changed) {
+                form.submit();
+            }
+        }
+
+        if (decBtn) {
+            decBtn.addEventListener("click", function () {
+                clampAndSubmit((parseInt(input.value, 10) || minVal) - 1);
+            });
+        }
+
+        if (incBtn) {
+            incBtn.addEventListener("click", function () {
+                clampAndSubmit((parseInt(input.value, 10) || minVal) + 1);
+            });
+        }
+
+        input.addEventListener("change", function () {
+            clampAndSubmit(input.value);
+        });
+    });
+})();
+</script>
 {% endblock %}

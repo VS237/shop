@@ -34,6 +34,98 @@
 
 	{% block extra_css %}{% endblock %}
 </head>
+<style>
+    /* Main Filter Card */
+.search-filter-bar {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid #eef0f2;
+    margin-bottom: 1.5rem;
+}
+
+/* Soft Unified Input & Select Boxes */
+.custom-input-group {
+    background-color: #f6f7f9;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    transition: all 0.2s ease;
+    min-height: 46px; /* Ideal mobile thumb tap target */
+}
+
+.custom-input-group:focus-within {
+    background-color: #ffffff;
+    border-color: var(--main-orange, #F28123);
+    box-shadow: 0 0 0 3px rgba(242, 129, 35, 0.12);
+}
+
+/* Prevent iOS/Android Auto-Zoom on Focus */
+.mobile-no-zoom {
+    font-size: 16px !important;
+    color: #2c3e50;
+}
+
+/* Buttons */
+.filter-submit-btn {
+    border-radius: 12px;
+    min-height: 46px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.reset-icon-btn {
+    border-radius: 12px;
+    min-height: 46px;
+    min-width: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+/* Horizontal Swipeable Category Pills */
+.category-pills-wrapper {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+}
+.category-pills-wrapper::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+.category-pill {
+    border: 1px solid #e2e6ea;
+    background: #f8f9fa;
+    color: #495057;
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.category-pill:hover {
+    background: #eef0f2;
+}
+
+.category-pill.active {
+    background: var(--main-orange, #F28123);
+    border-color: var(--main-orange, #F28123);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Compact spacing on small screens */
+@media (max-width: 576px) {
+    .search-filter-bar {
+        padding: 12px;
+        border-radius: 14px;
+    }
+}
+</style>
 <body>
 	
 	<!-- Header -->
@@ -141,6 +233,246 @@
             .catch(error => console.error('Fetch Error:', error));
         }
     });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("product-list-container");
+    const filterForm = document.getElementById("product-filter-form");
+    const categorySelect = document.getElementById("category-select");
+    const resetBtn = document.getElementById("reset-filters-btn");
+    const sectionTop = document.getElementById("products-section-top");
+
+    async function loadProducts(url, scrollToTop = false) {
+        container.classList.add("loading");
+
+        try {
+            const response = await fetch(url, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            const htmlText = await response.text();
+            
+            // Parse the returned HTML and extract only the updated product container
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, "text/html");
+            const newContent = doc.getElementById("product-list-container");
+
+            if (newContent) {
+                container.innerHTML = newContent.innerHTML;
+                window.history.pushState({}, "", url);
+
+                // Toggle reset button visibility based on active query params
+                const params = new URL(url, window.location.origin).searchParams;
+                if (params.get("q") || params.get("category")) {
+                    resetBtn.classList.remove("d-none");
+                } else {
+                    resetBtn.classList.add("d-none");
+                }
+
+                if (scrollToTop && sectionTop) {
+                    sectionTop.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+        } catch (error) {
+            console.error("Failed to load products:", error);
+            window.location.href = url; // Fallback to standard navigation on network error
+        } finally {
+            container.classList.remove("loading");
+        }
+    }
+
+    // 1. Intercept Pagination Clicks (Event Delegation)
+    container.addEventListener("click", function (e) {
+        const link = e.target.closest("a.ajax-page-link");
+        if (link) {
+            e.preventDefault();
+            loadProducts(link.href, true);
+        }
+    });
+
+    // 2. Intercept Search Form Submit
+    filterForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData).toString();
+        loadProducts(`?${params}`, false);
+    });
+
+    // 3. Intercept Category Dropdown Change
+    categorySelect.addEventListener("change", function () {
+        filterForm.dispatchEvent(new Event("submit"));
+    });
+
+    // 4. Intercept Reset Button Click
+    resetBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        filterForm.reset();
+        categorySelect.value = "";
+        loadProducts(window.location.pathname, false);
+    });
+
+    // 5. Handle Browser Back/Forward Buttons
+    window.addEventListener("popstate", function () {
+        loadProducts(window.location.href, false);
+    });
+});
+</script>
+
+<script>
+(function () {
+    const container = document.getElementById("product-list-container");
+    const filterForm = document.getElementById("product-filter-form");
+    const categorySelect = document.getElementById("category-select");
+    const searchInput = document.getElementById("search-query-input");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const resetBtn = document.getElementById("reset-filters-btn");
+    const sectionTop = document.getElementById("products-section-top");
+
+    if (!container || !filterForm) return;
+
+    function buildFilterUrl() {
+        const url = new URL(window.location.href);
+        const formData = new FormData(filterForm);
+
+        // Always reset to page 1 when changing category or search query
+        url.searchParams.delete("page");
+
+        for (const [key, value] of formData.entries()) {
+            const trimmed = value.trim();
+            if (trimmed) {
+                url.searchParams.set(key, trimmed);
+            } else {
+                url.searchParams.delete(key);
+            }
+        }
+        return url.toString();
+    }
+
+    function syncUI(targetUrl) {
+        const params = new URL(targetUrl, window.location.origin).searchParams;
+        const activeCat = params.get("category") || "";
+        const activeQuery = params.get("q") || "";
+
+        // 1. Sync active state on category pills
+        document.querySelectorAll(".category-pill").forEach(pill => {
+            pill.classList.toggle("active", pill.dataset.category === activeCat);
+        });
+
+        // 2. Sync <select> dropdown
+        if (categorySelect) {
+            categorySelect.value = activeCat;
+        }
+
+        // 3. Sync reset button & inline clear button
+        if (resetBtn) {
+            resetBtn.classList.toggle("d-none", !(activeCat || activeQuery));
+        }
+        if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle("d-none", !activeQuery);
+        }
+    }
+
+    async function loadProducts(url, scrollToTop = false) {
+        container.style.opacity = "0.45";
+        container.style.pointerEvents = "none";
+
+        try {
+            const response = await fetch(url, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const nextContainer = doc.getElementById("product-list-container");
+
+            if (!nextContainer) {
+                window.location.href = url;
+                return;
+            }
+
+            container.innerHTML = nextContainer.innerHTML;
+            window.history.pushState({}, "", url);
+            syncUI(url);
+
+            if (scrollToTop && sectionTop) {
+                sectionTop.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        } catch (err) {
+            console.error("Filter error:", err);
+            window.location.href = url;
+        } finally {
+            container.style.opacity = "1";
+            container.style.pointerEvents = "auto";
+        }
+    }
+
+    // 1. Category Pills Click (Event Delegation so it always works)
+    document.addEventListener("click", function (e) {
+        const pill = e.target.closest(".category-pill");
+        if (!pill) return;
+
+        e.preventDefault();
+        if (categorySelect) {
+            categorySelect.value = pill.dataset.category || "";
+        }
+        loadProducts(buildFilterUrl(), false);
+    });
+
+    // 2. Pagination Links Click
+    container.addEventListener("click", function (e) {
+        const link = e.target.closest("a");
+        if (!link) return;
+
+        const href = link.getAttribute("href");
+        if (href && href.includes("page=")) {
+            e.preventDefault();
+            loadProducts(link.href, true);
+        }
+    });
+
+    // 3. Search Form Submit
+    filterForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        loadProducts(buildFilterUrl(), false);
+    });
+
+    // 4. Category Dropdown Change
+    if (categorySelect) {
+        categorySelect.addEventListener("change", function () {
+            loadProducts(buildFilterUrl(), false);
+        });
+    }
+
+    // 5. Inline Search Clear ('X') Button
+    if (searchInput && clearSearchBtn) {
+        searchInput.addEventListener("input", function () {
+            clearSearchBtn.classList.toggle("d-none", !this.value.trim());
+        });
+
+        clearSearchBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            this.classList.add("d-none");
+            loadProducts(buildFilterUrl(), false);
+        });
+    }
+
+    // 6. Reset All Filters Button
+    if (resetBtn) {
+        resetBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            filterForm.reset();
+            if (categorySelect) categorySelect.value = "";
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.search = "";
+            loadProducts(cleanUrl.toString(), false);
+        });
+    }
+
+    // 7. Browser Back/Forward Navigation
+    window.addEventListener("popstate", function () {
+        loadProducts(window.location.href, false);
+    });
+})();
 </script>
 
 	{% block extra_js %}{% endblock %}
